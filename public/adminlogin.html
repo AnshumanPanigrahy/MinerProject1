@@ -1,0 +1,148 @@
+
+<!-- ...existing code... -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+        }
+
+        .login-container {
+            background: #fff;
+            width: 400px;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .login-container h2 {
+            margin-bottom: 30px;
+            color: #333;
+            font-weight: 600;
+            font-size: 28px;
+        }
+
+        .login-container .input-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .login-container .input-box input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .login-container .input-box input:focus {
+            border-color: #2575fc;
+            box-shadow: 0 0 5px rgba(37,117,252,0.5);
+        }
+
+        .login-container .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #2575fc;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-container .login-btn:hover {
+            background: #6a11cb;
+        }
+
+        .login-container .footer-text {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .error { color: #e74c3c; margin-bottom: 10px; }
+
+        @media (max-width: 450px) {
+            .login-container {
+                width: 90%;
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <h2>Admin Login</h2>
+        
+            <div class="error"></div>
+        
+        <form action="" method="POST">
+            <div class="input-box">
+                <input type="text" id="adminId" name="adminId" placeholder="Admin ID" required>
+            </div>
+            <div class="input-box">
+                <input type="password" id="password" name="password" placeholder="Password" required>
+            </div>
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+        <div class="footer-text">
+            &copy; 2025 Your Company
+        </div>
+    </div>
+
+<script>
+document.querySelector("form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const adminId = document.getElementById("adminId").value;
+    const password = document.getElementById("password").value;
+
+    try {
+        const res = await fetch("http://localhost:5000/api/auth/adminlogin", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ adminId, password })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            alert("Login successful!");
+            localStorage.setItem("token", data.token);
+            window.location.href = "/admin/dashboard.html"; // Redirect
+        } else {
+            document.querySelector(".error").innerText = data.message || "Login failed!";
+        }
+
+    } catch (error) {
+        document.querySelector(".error").innerText = "Server error!";
+        console.error(error);
+    }
+});
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title> Student Panel</title>
+
+<style>
+/* ---------------- GLOBAL STYLES ---------------- */
+* {
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+    box-sizing: border-box;
+}
+
+body {
+    background: #eef3f9;
+    overflow-x: hidden;
+}
+
+.container {
+    display: flex;
+}
+
+/* ---------------- SIDEBAR ---------------- */
+.sidebar {
+    width: 260px;
+    background: #0d1b38;
+    color: white;
+    height: 100vh;
+    padding: 25px;
+    position: fixed;
+    transition: 0.3s;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.nav-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: none;
+    color: #bbb;
+    text-align: left;
+    margin: 10px 0;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.nav-btn:hover {
+    color: white;
+    background: rgba(255,255,255,0.1);
+}
+
+.nav-btn.active {
+    background: #1e3d7b;
+    color: white;
+    border-radius: 5px;
+}
+
+/* ---------------- MAIN AREA ---------------- */
+.main {
+    padding: 30px;
+    margin-left: 280px;
+    width: 100%;
+}
+
+.section {
+    display: none;
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+.section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { transform: translateY(10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* ---------------- CARDS ---------------- */
+.cards {
+    display: flex;
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    flex: 1;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+/* ---------------- CLUBS ---------------- */
+.search-box input {
+    width: 300px;
+    padding: 10px;
+    margin: 10px 0 20px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.club-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.club-item {
+    background: white;
+    width: 300px;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.club-item:hover {
+    transform: scale(1.03);
+}
+
+.club-item button {
+    margin-top: 10px;
+    background: #1e3d7b;
+    border: none;
+    padding: 10px;
+    color: white;
+    width: 100%;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.club-item button:hover {
+    background: #355dc1;
+}
+
+/* ---------------- ANNOUNCEMENTS ---------------- */
+.announcement {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 10px 0;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.announcement:hover {
+    background: #f0f4ff;
+}
+
+.announcement-details {
+    display: none;
+    padding-top: 10px;
+    color: #444;
+}
+
+/* ---------------- EVENTS ---------------- */
+.event-item {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    width: 300px;
+    margin: 10px 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.countdown {
+    margin-top: 10px;
+    font-weight: bold;
+    color: #003399;
+}
+
+/* ---------------- PROFILE ---------------- */
+.profile-tabs {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.tab-btn {
+    padding: 10px 15px;
+    background: #eee;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.tab-btn.active {
+    background: #1e3d7b;
+    color: white;
+}
+
+.tab-content {
+    display: none;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* ---------------- MODAL ---------------- */
+.modal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(5px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    width: 400px;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+.modal-content textarea {
+    width: 100%;
+    height: 90px;
+    margin: 10px 0;
+}
+
+/* ---------------- TOAST ---------------- */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #1e8f15;
+    color: white;
+    padding: 15px 20px;
+    border-radius: 8px;
+    display: none;
+    animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <!---------------- SIDEBAR ---------------->
+    <div class="sidebar">
+        <h2>Student Panel</h2>
+
+        <button class="nav-btn active" onclick="switchSection('dashboard', this)">🏠 Dashboard</button>
+        <button class="nav-btn" onclick="switchSection('clubs', this)">🎭 Clubs</button>
+        <button class="nav-btn" onclick="switchSection('announcements', this)">📢 Announcements</button>
+        <button class="nav-btn" onclick="switchSection('events', this)">🎉 Events</button>
+        <button class="nav-btn" onclick="switchSection('profile', this)">👤 Profile</button>
+        <a href="login.html" style="position: absolute; bottom: 20px; width: 100%; text-align: center; left:3px; color:white" class="text-danger">Logout</a>
+    </div>
+
+    <!---------------- MAIN AREA ---------------->
+    <div class="main">
+
+        <!-- Dashboard -->
+        <section id="dashboard" class="section active">
+           ##1>Welcome, Student 👋</h1>
+            
+
+            <div class="cards">
+                <div class="card">Clubs Joined: <b>3</b></div>
+                <div class="card">Pending Requests: <b>1</b></div>
+                <div class="card">Upcoming Events: <b>2</b></div>
+            </div>
+        </section>
+
+        <!-- Clubs -->
+        <section id="clubs" class="section">
+            <h1>Clubs</h1>
+
+            <div class="search-box">
+                <input type="text" id="searchClub" placeholder="Search clubs..." onkeyup="filterClubs()">
+            </div>
+
+            <div class="club-list" id="clubList"></div>
+        </section>
+
+        <!-- Announcements -->
+        <section id="announcements" class="section">
+            <h1>Announcements</h1>
+            <div id="announcementList"></div>
+        </section>
+
+        <!-- Events -->
+        <section id="events" class="section">
+            <h1>Events</h1>
+            <div id="eventList"></div>
+        </section>
+
+        <!-- Profile -->
+        <section id="profile" class="section">
+            <h1>Your Profile</h1>
+
+            <div class="profile-tabs">
+                <div class="tab-btn active" onclick="switchTab('personal', this)">Personal</div>
+                <div class="tab-btn" onclick="switchTab('achievements', this)">Achievements</div>
+                <div class="tab-btn" onclick="switchTab('history', this)">Membership History</div>
+            </div>
+
+            <div class="tab-content active" id="personal">
+                <p><b>Name:</b> John Doe</p>
+                <p><b>Course:</b> B.Tech CSE</p>
+                <p><b>Roll no:</b> 24LECSE003</p>
+                <p><b>Email id:</b> akshatrajpati@gmail.com</p>
+                <p><b>Mob No:</b> 8260521302</p>
+            </div>
+
+            <div class="tab-content" id="achievements">
+                <ul>
+                    <li>Hackathon Winner 2024</li>
+                    <li>Drama Club Performer</li>
+                </ul>
+            </div>
+
+            <div class="tab-content" id="history">
+                <ul>
+                    <li>Coding Club – Active</li>
+                    <li>Drama Club – Active</li>
+                </ul>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<!---------------- JOIN REQUEST MODAL ---------------->
+<div class="modal" id="joinModal">
+    <div class="modal-content">
+        <h2>Join Club</h2>
+        <p id="modalClubName"></p>
+        <textarea id="joinReason" placeholder="Reason for joining..."></textarea>
+        <button onclick="submitJoinRequest()">Submit</button>
+        <button onclick="closeModal()">Cancel</button>
+    </div>
+</div>
+
+<!---------------- SUCCESS TOAST ---------------->
+<div class="toast" id="toast">Request Submitted ✔</div>
+
+<script>
+if (!localStorage.getItem("token")) {
+    window.location.href = "login.html";
+}
+/* ---------------- DATA ---------------- */
+const clubs = [
+    { name: "Coding Club", desc: "Tech club for coders.", faculty: "Dr. Smith" },
+    { name: "Drama Club", desc: "Performing arts club.", faculty: "Ms. Taylor" },
+    { name: "Robotics Club", desc: "Robotics and AI activities.", faculty: "Dr. Albert" },
+    { name: "Music Club", desc: "Singing & instruments.", faculty: "Mr. Kevin" },
+];
+
+const announcements = [
+    "Coding Club meeting tomorrow!",
+    "Drama Club auditions open.",
+    "Robotics workshop next week."
+];
+
+const events = [
+    { name: "Hackathon", date: "2025-12-20", venue: "Auditorium" },
+    { name: "Drama Night", date: "2025-11-30", venue: "Main Hall" }
+];
+
+/* ---------------- SECTION SWITCH ---------------- */
+function switchSection(id, btn) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+}  
+
+/* ---------------- LOAD CLUBS ---------------- */
+window.onload = () => {
+    let clubList = document.getElementById("clubList");
+    clubs.forEach(c => {
+        clubList.innerHTML += `
+            <div class="club-item">
+                <h2>${c.name}</h2>
+                <p>${c.desc}</p>
+                <p><b>Faculty:</b> ${c.faculty}</p>
+                <button onclick="openModal('${c.name}')">Join Club</button>
+            </div>
+        `;
+    });
+
+    let annList = document.getElementById("announcementList");
+    announcements.forEach(a => {
+        annList.innerHTML += `
+            <div class="announcement" onclick="toggleAnnouncement(this)">
+                ${a}
+                <div class="announcement-details">More info about: ${a}</div>
+            </div>
+        `;
+    });
+
+    let eventList = document.getElementById("eventList");
+    events.forEach(e => {
+        eventList.innerHTML += `
+            <div class="event-item">
+                <h2>${e.name}</h2>
+                <p>Date: ${e.date}</p>
+                <p>Venue: ${e.venue}</p>
+                <p class="countdown" id="cd-${e.name.replace(/\s/g,'')}"></p>
+            </div>
+        `;
+        countdown(e.name, e.date);
+    });
+};
+
+/* ---------------- SEARCH CLUBS ---------------- */
+function filterClubs() {
+    let text = document.getElementById("searchClub").value.toLowerCase();
+    let items = document.querySelectorAll(".club-item");
+    items.forEach(item => {
+        item.style.display = item.innerText.toLowerCase().includes(text) ? "block" : "none";
+    });
+}
+
+/* ---------------- ANNOUNCEMENT EXPAND ---------------- */
+function toggleAnnouncement(el) {
+    let det = el.querySelector(".announcement-details");
+    det.style.display = det.style.display === "block" ? "none" : "block";
+}
+
+/* ---------------- COUNTDOWN ---------------- */
+function countdown(id, dateStr) {
+    let countDownDate = new Date(dateStr).getTime();
+    let x = setInterval(function() {
+        let now = new Date().getTime();
+        let diff = countDownDate - now;
+
+        if (diff < 0) {
+            document.getElementById("cd-" + id.replace(/\s/g,'')).innerHTML = "Event Started";
+            clearInterval(x);
+            return;
+        }
+
+        let days = Math.floor(diff / (1000*60*60*24));
+        document.getElementById("cd-" + id.replace(/\s/g,'')).innerHTML = 
+            "Starts in " + days + " days";
+    }, 1000);
+}
+
+/* ---------------- PROFILE TABS ---------------- */
+function switchTab(id, btn) {
+    document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+}
+
+/* ---------------- MODAL ---------------- */
+function openModal(clubName) {
+    document.getElementById("modalClubName").innerHTML = "<b>Club:</b> " + clubName;
+    document.getElementById("joinModal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("joinModal").style.display = "none";
+}
+function submitJoinRequest() {
+    closeModal();
+
+    // CLEAR THE DESCRIPTION FIELD
+    document.getElementById("joinReason").value = "";
+
+    let toast = document.getElementById("toast");
+    toast.style.display = "block";
+
+    setTimeout(() => {
+        toast.style.display = "none";
+    }, 2500);
+}
+function closeModal() {
+    document.getElementById("joinReason").value = ""; // clears text
+    document.getElementById("joinModal").style.display = "none";
+}
+function submitJoinRequest() {
+    const reason = document.getElementById("joinReason").value.trim();
+
+    // VALIDATION
+    if (reason === "") {
+        alert("Please write a reason before joining the club.");
+        return; // stop submission
+    }
+
+    closeModal();
+
+    // Clear textarea after submitting
+    document.getElementById("joinReason").value = "";
+
+    let toast = document.getElementById("toast");
+    toast.style.display = "block";
+
+    setTimeout(() => {
+        toast.style.display = "none";
+    }, 2500);
+}
+
+
+
+
+</script>
+
+</body>
+</html>

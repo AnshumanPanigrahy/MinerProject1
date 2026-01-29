@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  body { background: #f4f6f9; font-family: Arial, sans-serif; }
+  .sidebar { width: 220px; height: 100vh; background: #343a40; color: white; position: fixed; }
+  .sidebar h2 { text-align: center; padding: 1rem 0; }
+  .sidebar a { display: block; padding: 10px 20px; color: white; text-decoration: none; }
+  .sidebar a:hover { background: #495057; }
+  .main { margin-left: 220px; padding: 20px; }
+  .card { margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>Admin Panel</h2>
+  <a href="#" onclick="showSection('dashboard')">Dashboard</a>
+  <a href="#" onclick="showSection('students')">Students</a>
+  <a href="#" onclick="showSection('faculties')">Faculties</a>
+  <a href="#" onclick="showSection('clubs')">Clubs</a>
+  <a href="adminlogin.html" style="position:absolute; bottom:20px; width:100%; text-align:center;" class="text-danger">Logout</a>
+</div>
+
+<div class="main">
+
+<div id="dashboard" class="section">
+  <h2>Dashboard</h2>
+  <div class="row">
+    <div class="col-md-4">
+      <div class="card p-3 bg-primary text-white">
+        <h5>Total Students</h5>
+        <h3 id="totalStudents">0</h3>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3 bg-success text-white">
+        <h5>Total Faculties</h5>
+        <h3 id="totalFaculties">0</h3>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3 bg-warning text-dark">
+        <h5>Total Clubs</h5>
+        <h3 id="totalClubs">0</h3>
+      </div>
+    </div>
+  </div>
+  <canvas id="dashboardChart" height="100"></canvas>
+</div>
+
+<div id="students" class="section" style="display:none;">
+  <h2>Manage Students</h2>
+
+  <form id="studentForm" class="mb-3">
+    <input type="hidden" id="studentId">
+    <div class="row">
+      <div class="col"><input type="text" id="studentName" class="form-control" placeholder="Name" required></div>
+      <div class="col"><input type="text" id="studentRoll" class="form-control" placeholder="Roll No" required></div>
+      <div class="col"><input type="email" id="studentEmail" class="form-control" placeholder="Email" required></div>
+      <div class="col"><input type="text" id="studentCourse" class="form-control" placeholder="Course" required></div>
+      <div class="col"><button type="submit" class="btn btn-primary">Add / Update</button></div>
+    </div>
+  </form>
+
+  <table class="table table-striped" id="studentTable">
+    <thead><tr><th>Name</th><th>Roll No</th><th>Email</th><th>Course</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div id="faculties" class="section" style="display:none;">
+  <h2>Manage Faculties</h2>
+
+  <form id="facultyForm" class="mb-3">
+    <input type="hidden" id="facultyId">
+    <div class="row">
+      <div class="col"><input type="text" id="facultyName" class="form-control" placeholder="Name" required></div>
+      <div class="col"><input type="text" id="facultyEmp" class="form-control" placeholder="Employee ID" required></div>
+      <div class="col"><input type="email" id="facultyEmail" class="form-control" placeholder="Email" required></div>
+      <div class="col"><input type="text" id="facultyDept" class="form-control" placeholder="Department" required></div>
+      <div class="col"><button type="submit" class="btn btn-success">Add / Update</button></div>
+    </div>
+  </form>
+
+  <table class="table table-striped" id="facultyTable">
+    <thead><tr><th>Name</th><th>ID</th><th>Email</th><th>Dept</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div id="clubs" class="section" style="display:none;">
+  <h2>Manage Clubs</h2>
+
+  <form id="clubForm" class="mb-3">
+    <input type="hidden" id="clubId">
+    <div class="row">
+      <div class="col"><input type="text" id="clubName" class="form-control" placeholder="Club Name" required></div>
+      <div class="col"><input type="text" id="clubDesc" class="form-control" placeholder="Description" required></div>
+      <div class="col">
+        <select id="clubFaculty" class="form-control" required>
+          <option value="">-- Select Faculty --</option>
+        </select>
+      </div>
+      <div class="col"><button type="submit" class="btn btn-warning">Add / Update</button></div>
+    </div>
+  </form>
+
+  <table class="table table-striped" id="clubTable">
+    <thead><tr><th>Name</th><th>Description</th><th>Faculty</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+</div>
+
+<script>
+let students = [];
+let faculties = [];
+let clubs = [];
+let dashboardChart;
+
+document.addEventListener('DOMContentLoaded', () => {
+  showSection('dashboard');
+  refreshAll();
+});
+
+// --- Utility to refresh everything ---
+async function refreshAll() {
+  await loadStudents();
+  await loadFaculties();
+  await loadClubs();
+  updateDashboard();
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  if (id === 'dashboard') updateDashboard();
+}
+
+// ================= Dashboard Update ==================
+function updateDashboard() {
+  document.getElementById('totalStudents').innerText = students.length;
+  document.getElementById('totalFaculties').innerText = faculties.length;
+  document.getElementById('totalClubs').innerText = clubs.length;
+
+  const ctx = document.getElementById('dashboardChart').getContext('2d');
+  if (dashboardChart) dashboardChart.destroy();
+
+  dashboardChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Students', 'Faculties', 'Clubs'],
+      datasets: [{ data: [students.length, faculties.length, clubs.length] }]
+    }
+  });
+}
+
+// ====================== STUDENTS ======================
+async function loadStudents() {
+  const res = await fetch('/api/students');
+  students = await res.json();
+  renderStudents();
+}
+
+function renderStudents() {
+  const tbody = document.querySelector('#studentTable tbody');
+  tbody.innerHTML = students.map(s => `
+    <tr>
+      <td>${s.name}</td>
+      <td>${s.roll}</td>
+      <td>${s.email}</td>
+      <td>${s.course}</td>
+      <td>
+        <button class="btn btn-sm btn-primary" onclick="editStudent('${s._id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteStudent('${s._id}')">Delete</button>
+      </td>
+    </tr>`).join('');
+  updateDashboard();
+}
+
+document.getElementById('studentForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const id = studentId.value;
+  const data = {
+    name: studentName.value,
+    roll: studentRoll.value,
+    email: studentEmail.value,
+    course: studentCourse.value,
+    role: 'student'
+  };
+
+  const url = id ? `/api/students/${id}` : '/api/students';
+  const method = id ? 'PUT' : 'POST';
+
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+
+  if (res.ok) alert(id ? "✔ Student Updated!" : "✔ Student Added!");
+  
+  studentForm.reset();
+  studentId.value = '';
+  refreshAll();
+});
+
+function editStudent(id) {
+  const s = students.find(x => x._id === id);
+  studentName.value = s.name;
+  studentRoll.value = s.roll;
+  studentEmail.value = s.email;
+  studentCourse.value = s.course;
+  studentId.value = s._id;
+}
+
+async function deleteStudent(id) {
+  if (!confirm("Are you sure?")) return;
+  await fetch(`/api/students/${id}`, { method: 'DELETE' });
+  alert("🗑 Student Deleted!");
+  refreshAll();
+}
+
+// ====================== FACULTIES ======================
+async function loadFaculties() {
+  const res = await fetch('/api/faculties');
+  faculties = await res.json();
+  renderFaculties();
+  updateFacultyDropdown();
+}
+
+function renderFaculties() {
+  const tbody = document.querySelector('#facultyTable tbody');
+  tbody.innerHTML = faculties.map(f => `
+    <tr>
+      <td>${f.name}</td>
+      <td>${f.empId}</td>
+      <td>${f.email}</td>
+      <td>${f.dept}</td>
+      <td>
+        <button class="btn btn-sm btn-success" onclick="editFaculty('${f._id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteFaculty('${f._id}')">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+function editFaculty(id) {
+  const f = faculties.find(x => x._id === id);
+  facultyName.value = f.name;
+  facultyEmp.value = f.empId;
+  facultyEmail.value = f.email;
+  facultyDept.value = f.dept;
+  facultyId.value = f._id;
+}
+
+document.getElementById('facultyForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  const id = facultyId.value;
+  const data = {
+    name: facultyName.value,
+    empId: facultyEmp.value,
+    email: facultyEmail.value,
+    dept: facultyDept.value
+  };
+
+  const url = id ? `/api/faculties/${id}` : '/api/faculties';
+  const method = id ? 'PUT' : 'POST';
+
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+
+  alert(id ? "✔ Faculty Updated!" : "✔ Faculty Added!");
+  facultyForm.reset();
+  facultyId.value = '';
+  refreshAll();
+});
+
+async function deleteFaculty(id) {
+  if (!confirm("Are you sure?")) return;
+  await fetch(`/api/faculties/${id}`, { method: 'DELETE' });
+  alert("🗑 Faculty Deleted!");
+  refreshAll();
+}
+
+function updateFacultyDropdown() {
+  clubFaculty.innerHTML = '<option value="">-- Select Faculty --</option>';
+  faculties.forEach(f => {
+    clubFaculty.innerHTML += `<option value="${f._id}">${f.name}</option>`;
+  });
+}
+
+// ====================== CLUBS ======================
+async function loadClubs() {
+  const res = await fetch('/api/clubs');
+  clubs = await res.json();
+  renderClubs();
+  updateDashboard();
+}
+
+function renderClubs() {
+  const tbody = document.querySelector('#clubTable tbody');
+  tbody.innerHTML = clubs.map(c => {
+    const fac = faculties.find(f => f._id === c.faculty?._id);
+    return `
+      <tr>
+        <td>${c.name}</td>
+        <td>${c.desc}</td>
+        <td>${fac ? fac.name : 'N/A'}</td>
+        <td>
+          <button class="btn btn-sm btn-warning" onclick="editClub('${c._id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteClub('${c._id}')">Delete</button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+document.getElementById('clubForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const id = clubId.value;
+  const data = {
+    name: clubName.value,
+    desc: clubDesc.value,
+    faculty: clubFaculty.value
+  };
+
+  const url = id ? `/api/clubs/${id}` : '/api/clubs';
+  const method = id ? 'PUT' : 'POST';
+
+  await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+
+  alert(id ? "✔ Club Updated!" : "✔ Club Added!");
+  clubForm.reset();
+  clubId.value = '';
+  refreshAll();
+});
+
+function editClub(id) {
+  const c = clubs.find(x => x._id === id);
+  clubName.value = c.name;
+  clubDesc.value = c.desc;
+  clubFaculty.value = c.faculty?._id;
+  clubId.value = c._id;
+}
+
+async function deleteClub(id) {
+  if (!confirm("Are you sure?")) return;
+  await fetch(`/api/clubs/${id}`, { method: 'DELETE' });
+  alert("🗑 Club Deleted!");
+  refreshAll();
+}
+</script>
+
+
+</body>
+</html>

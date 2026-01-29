@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Login Page</title>
+<style>
+    /* Body and background */
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #FF6B6B, #FFD93D);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+    }
+
+    /* Login container */
+    .login-container {
+        background: #ffffff;
+        padding: 40px 30px;
+        border-radius: 15px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        width: 360px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+
+    .login-container:hover {
+        transform: translateY(-5px);
+    }
+
+    /* Header */
+    h2 {
+        margin-bottom: 25px;
+        color: #333333;
+        font-weight: 600;
+    }
+
+    /* Input fields */
+    .input-group {
+        position: relative;
+        margin-bottom: 25px;
+    }
+
+    .input-group input {
+        width: 100%;
+        padding: 12px 12px 12px 10px;
+        background: none;
+        border: none;
+        border-bottom: 2px solid #ccc;
+        outline: none;
+        font-size: 16px;
+        transition: 0.3s;
+        color: #333;
+    }
+
+    .input-group input:focus {
+        border-bottom-color: #FF6B6B;
+    }
+
+    .input-group label {
+        position: absolute;
+        top: 12px;
+        left: 10px;
+        color: #aaa;
+        font-size: 16px;
+        pointer-events: none;
+        transition: 0.3s;
+    }
+
+    .input-group input:focus ~ label,
+    .input-group input:not(:placeholder-shown) ~ label {
+        top: -12px;
+        font-size: 12px;
+        color: #FF6B6B;
+    }
+
+    /* Toggle password */
+    .input-group .toggle-password {
+        position: absolute;
+        top: 12px;
+        right: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #FF6B6B;
+    }
+
+    /* Role buttons */
+    .role-selection {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 25px;
+    }
+
+    .role-selection button {
+        padding: 8px 22px;
+        border: 2px solid #FF6B6B;
+        border-radius: 8px;
+        background: white;
+        cursor: pointer;
+        transition: 0.3s;
+        color: #FF6B6B;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .role-selection button.active, 
+    .role-selection button:hover {
+        background: #FF6B6B;
+        color: white;
+    }
+
+    /* Login button */
+    button.login-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: #FF6B6B;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    button.login-btn:hover {
+        background: #FF3B3B;
+    }
+
+    /* Messages */
+    .error {
+        color: #FF3B3B;
+        margin-top: 10px;
+        font-size: 14px;
+    }
+
+    .success {
+        color: #28A745;
+        margin-top: 10px;
+        font-size: 14px;
+    }
+</style>
+</head>
+<body>
+<div class="login-container">
+    <h2>Login</h2>
+
+    <div class="role-selection">
+        <button id="studentBtn" class="active">Student</button>
+        <button id="facultyBtn">Faculty</button>
+    </div>
+
+    <form id="loginForm">
+        <div class="input-group">
+            <input type="text" id="username" placeholder=" " required>
+            <label for="username">Username</label>
+        </div>
+        <div class="input-group">
+            <input type="password" id="password" placeholder=" " required>
+            <label for="password">Password</label>
+            <span class="toggle-password" id="togglePassword">Show</span>
+        </div>
+        <button type="submit" class="loginBtn">Login</button>
+        <div id="message"></div>
+    </form>
+</div>
+
+<script>
+     const loginForm = document.getElementById('loginForm');
+    const messageDiv = document.getElementById('message');
+    const togglePassword = document.getElementById('togglePassword');
+    let selectedRole = 'student';
+   // Role selection buttons
+    document.getElementById('studentBtn').addEventListener('click', () => {
+        selectedRole = 'student';
+        document.getElementById('studentBtn').classList.add('active');
+        document.getElementById('facultyBtn').classList.remove('active');
+        messageDiv.textContent = '';
+    });
+    document.getElementById('facultyBtn').addEventListener('click', () => {
+        selectedRole = 'faculty';
+        document.getElementById('facultyBtn').classList.add('active');
+        document.getElementById('studentBtn').classList.remove('active');
+        messageDiv.textContent = '';
+    });
+    // Show/hide password
+    togglePassword.addEventListener('click', () => {
+        const passwordInput = document.getElementById('password');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            togglePassword.textContent = 'Hide';
+        } else {
+            passwordInput.type = 'password';
+            togglePassword.textContent = 'Show';
+        }
+    });
+    
+document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    // Fake Login Validation
+    if (email === "student@gmail.com" && password === "student123") {
+        localStorage.setItem("token", "fake_token_student");
+        localStorage.setItem("username", "Student User");
+        localStorage.setItem("role", "student");
+        window.location.href = "studentmodule.html";
+        return;
+    }
+
+    if (email === "faculty@gmail.com" && password === "faculty123") {
+        localStorage.setItem("token", "fake_token_faculty");
+        localStorage.setItem("username", "Faculty User");
+        localStorage.setItem("role", "faculty");
+        window.location.href = "facultymodule.html";
+        return;
+    }
+
+    // If invalid
+    alert("Invalid credentials!\n\nTry:\nStudent:\nstudent@gmail.com / student123\nFaculty:\nfaculty@gmail.com / faculty123");
+});
+
+
+</script>
+</body>
+</html>
